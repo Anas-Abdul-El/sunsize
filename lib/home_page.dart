@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'models/appliance.dart';
 import 'models/system_settings.dart';
+import 'widgets/add_appliance_sheet.dart';
 import 'widgets/appliance_list.dart';
 import 'widgets/settings_card.dart';
 
@@ -36,8 +37,25 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Open the "Add appliance" sheet (we make it in the next step).
-  void openAddSheet() {}
+  // Open the "Add appliance" sheet from the bottom.
+  // "async" + "await" means: wait until the sheet is closed, then continue.
+  void openAddSheet() async {
+    Appliance? newAppliance = await showModalBottomSheet<Appliance>(
+      context: context,
+      isScrollControlled: true, // lets the sheet move up with the keyboard
+      backgroundColor: Colors.white,
+      builder: (context) {
+        return const AddApplianceSheet();
+      },
+    );
+
+    // If the user pressed "Add" (not just closed the sheet), add it to the list.
+    if (newAppliance != null) {
+      setState(() {
+        appliances.add(newAppliance);
+      });
+    }
+  }
 
   // Called when the user presses CALCULATE (we make it in a later step).
   void calculate() {}
