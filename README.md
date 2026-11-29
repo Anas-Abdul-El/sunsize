@@ -1,6 +1,6 @@
 # SunSize ☀️
 
-A simple one-page Flutter app that tells you what solar system you need for your home.
+A simple Flutter app that tells you what solar system you need for your home.
 
 You enter your appliances, how many sun hours you get, and how many backup days you want.
 The app calculates the **solar panels**, the **battery** and the **inverter** you need.
@@ -9,9 +9,10 @@ No database, no internet, everything is calculated on the phone.
 
 ## How to use
 
-1. Add your appliances with **+ Add appliance** (tap a chip like *Fridge* to fill typical watts).
-2. Set **Sun hours**, **Backup days** and the battery voltage (12V / 24V / 48V).
-3. Press **CALCULATE** and scroll down to see the results.
+1. On the home page press **START**.
+2. Add your appliances with **+ Add appliance** (tap a chip like *Fridge* to fill typical watts).
+3. Set **Sun hours**, **Backup days** and the battery voltage (12V / 24V / 48V).
+4. Press **CALCULATE** to open the results page.
 
 ## The formulas
 
@@ -31,7 +32,9 @@ No database, no internet, everything is calculated on the phone.
 ```
 lib/
   main.dart                  -> app starts here
-  home_page.dart             -> the one page of the app
+  home_page.dart             -> welcome page with the START button
+  calculator_page.dart       -> enter appliances and conditions
+  results_page.dart          -> shows the calculated system
   app_colors.dart            -> all colors
   models/
     appliance.dart           -> Appliance class
@@ -45,7 +48,7 @@ lib/
     results_section.dart     -> result cards and energy bars
 test/
   solar_calculator_test.dart -> unit tests for every formula
-  home_page_test.dart        -> tests that press the buttons
+  app_test.dart              -> tests that press the buttons
 ```
 
 ## Run it

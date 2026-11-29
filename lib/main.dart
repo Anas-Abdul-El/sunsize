@@ -3,7 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
-import 'calculator_page.dart';
+import 'home_page.dart';
 
 void main() {
   runApp(const SunSizeApp());
@@ -21,7 +21,7 @@ class SunSizeApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.sunOrange),
       ),
-      home: const CalculatorPage(),
+      home: const HomePage(), // the first page we see
     );
   }
 }
