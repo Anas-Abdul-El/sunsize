@@ -3,10 +3,12 @@
 
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'logic/solar_calculator.dart';
 import 'models/appliance.dart';
 import 'models/system_settings.dart';
 import 'widgets/add_appliance_sheet.dart';
 import 'widgets/appliance_list.dart';
+import 'widgets/results_section.dart';
 import 'widgets/settings_card.dart';
 
 // StatefulWidget because the page changes (we add / delete appliances).
@@ -30,10 +32,25 @@ class _HomePageState extends State<HomePage> {
   // Sun hours, backup days and voltage.
   SystemSettings settings = SystemSettings();
 
+  // The answer of the calculator. It is null until we press CALCULATE.
+  SolarResult? result;
+
+  // Used to scroll the page down to the results.
+  ScrollController scrollController = ScrollController();
+
+  // Free the scroll controller when the page is closed.
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
   // Remove one appliance from the list.
+  // We also clear the old result, because it is not correct anymore.
   void deleteAppliance(int index) {
     setState(() {
       appliances.removeAt(index);
+      result = null;
     });
   }
 
@@ -53,12 +70,38 @@ class _HomePageState extends State<HomePage> {
     if (newAppliance != null) {
       setState(() {
         appliances.add(newAppliance);
+        result = null; // old result is not correct anymore
       });
     }
   }
 
-  // Called when the user presses CALCULATE (we make it in a later step).
-  void calculate() {}
+  // Called when the user presses CALCULATE.
+  void calculate() {
+    // Hide the keyboard if it is open.
+    FocusScope.of(context).unfocus();
+
+    // If there are no appliances, tell the user with a small message.
+    if (appliances.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add at least one appliance first')),
+      );
+      return;
+    }
+
+    // Do the math and save the answer, so the results appear.
+    setState(() {
+      result = SolarCalculator.calculate(appliances, settings);
+    });
+
+    // Wait until the results are drawn, then scroll down to see them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      scrollController.animateTo(
+        scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +123,7 @@ class _HomePageState extends State<HomePage> {
 
       // SingleChildScrollView lets the whole page scroll up and down.
       body: SingleChildScrollView(
+        controller: scrollController,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,7 +140,9 @@ class _HomePageState extends State<HomePage> {
             SettingsCard(
               settings: settings,
               onChanged: () {
-                setState(() {});
+                setState(() {
+                  result = null; // settings changed, so calculate again
+                });
               },
             ),
             const SizedBox(height: 16),
@@ -114,6 +160,12 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
+
+            // Part C: the results. We only show them after CALCULATE.
+            if (result != null) ...[
+              const SizedBox(height: 24),
+              ResultsSection(result: result!, appliances: appliances),
+            ],
           ],
         ),
       ),
