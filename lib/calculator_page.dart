@@ -1,25 +1,26 @@
-// This is the only page of the app.
-// It is one long scrolling page: inputs at the top, results at the bottom.
+// This is the calculator page.
+// The user enters the appliances and the conditions here,
+// then presses CALCULATE to open the results page.
 
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'logic/solar_calculator.dart';
 import 'models/appliance.dart';
 import 'models/system_settings.dart';
+import 'results_page.dart';
 import 'widgets/add_appliance_sheet.dart';
 import 'widgets/appliance_list.dart';
-import 'widgets/results_section.dart';
 import 'widgets/settings_card.dart';
 
 // StatefulWidget because the page changes (we add / delete appliances).
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class CalculatorPage extends StatefulWidget {
+  const CalculatorPage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<CalculatorPage> createState() => _CalculatorPageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _CalculatorPageState extends State<CalculatorPage> {
   // Some example appliances so the page is not empty the first time.
   List<Appliance> appliances = [
     Appliance(name: 'Fridge', watts: 150, hoursPerDay: 10),
@@ -32,25 +33,10 @@ class _HomePageState extends State<HomePage> {
   // Sun hours, backup days and voltage.
   SystemSettings settings = SystemSettings();
 
-  // The answer of the calculator. It is null until we press CALCULATE.
-  SolarResult? result;
-
-  // Used to scroll the page down to the results.
-  ScrollController scrollController = ScrollController();
-
-  // Free the scroll controller when the page is closed.
-  @override
-  void dispose() {
-    scrollController.dispose();
-    super.dispose();
-  }
-
   // Remove one appliance from the list.
-  // We also clear the old result, because it is not correct anymore.
   void deleteAppliance(int index) {
     setState(() {
       appliances.removeAt(index);
-      result = null;
     });
   }
 
@@ -70,7 +56,6 @@ class _HomePageState extends State<HomePage> {
     if (newAppliance != null) {
       setState(() {
         appliances.add(newAppliance);
-        result = null; // old result is not correct anymore
       });
     }
   }
@@ -88,19 +73,19 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    // Do the math and save the answer, so the results appear.
-    setState(() {
-      result = SolarCalculator.calculate(appliances, settings);
-    });
+    // Do the math.
+    SolarResult result = SolarCalculator.calculate(appliances, settings);
 
-    // Wait until the results are drawn, then scroll down to see them.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      scrollController.animateTo(
-        scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeOut,
-      );
-    });
+    // Open the results page and send it the answer.
+    // Navigator.push puts the new page on top; the back arrow comes back here.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return ResultsPage(result: result, appliances: appliances);
+        },
+      ),
+    );
   }
 
   @override
@@ -109,6 +94,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: AppColors.background,
 
       // The orange bar at the top with the sun icon.
+      // Flutter adds a back arrow by itself because we came from the home page.
       appBar: AppBar(
         backgroundColor: AppColors.sunOrange,
         foregroundColor: AppColors.darkText,
@@ -123,12 +109,11 @@ class _HomePageState extends State<HomePage> {
 
       // SingleChildScrollView lets the whole page scroll up and down.
       body: SingleChildScrollView(
-        controller: scrollController,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Part A: the appliance list
+            // The appliance list
             ApplianceList(
               appliances: appliances,
               onDelete: deleteAppliance,
@@ -136,13 +121,11 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 20),
 
-            // Part A: the conditions
+            // The conditions
             SettingsCard(
               settings: settings,
               onChanged: () {
-                setState(() {
-                  result = null; // settings changed, so calculate again
-                });
+                setState(() {});
               },
             ),
             const SizedBox(height: 16),
@@ -160,12 +143,6 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-
-            // Part C: the results. We only show them after CALCULATE.
-            if (result != null) ...[
-              const SizedBox(height: 24),
-              ResultsSection(result: result!, appliances: appliances),
-            ],
           ],
         ),
       ),

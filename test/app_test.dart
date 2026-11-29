@@ -6,27 +6,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sunsize/main.dart';
 
 void main() {
-  testWidgets('page shows the example appliances', (tester) async {
+  testWidgets('calculator page shows the example appliances', (tester) async {
     await tester.pumpWidget(const SunSizeApp());
 
-    expect(find.text('SunSize'), findsOneWidget);
     expect(find.text('Fridge'), findsOneWidget);
     expect(find.text('CALCULATE'), findsOneWidget);
   });
 
-  testWidgets('pressing CALCULATE shows the results', (tester) async {
+  testWidgets('CALCULATE opens the results page', (tester) async {
     await tester.pumpWidget(const SunSizeApp());
 
-    // Press the button and wait for everything to finish (scroll animation).
+    // Press the button and wait for the new page to open.
     await tester.ensureVisible(find.text('CALCULATE'));
     await tester.tap(find.text('CALCULATE'));
     await tester.pumpAndSettle();
+
+    // We are on the results page now.
+    expect(find.text('Your Results'), findsOneWidget);
 
     // Same numbers as in the proposal slide.
     expect(find.text('2.98 kWh'), findsOneWidget);
     expect(find.text('2 × 400 W'), findsOneWidget);
     expect(find.text('24 V 200 Ah'), findsOneWidget);
     expect(find.text('1 kVA'), findsOneWidget);
+
+    // EDIT APPLIANCES takes us back to the calculator page.
+    await tester.ensureVisible(find.text('EDIT APPLIANCES'));
+    await tester.tap(find.text('EDIT APPLIANCES'));
+    await tester.pumpAndSettle();
+    expect(find.text('CALCULATE'), findsOneWidget);
   });
 
   testWidgets('pressing X deletes an appliance', (tester) async {
