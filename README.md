@@ -1,17 +1,59 @@
-# phaseone
+# SunSize ☀️
 
-A new Flutter project.
+A simple one-page Flutter app that tells you what solar system you need for your home.
 
-## Getting Started
+You enter your appliances, how many sun hours you get, and how many backup days you want.
+The app calculates the **solar panels**, the **battery** and the **inverter** you need.
 
-This project is a starting point for a Flutter application.
+No database, no internet, everything is calculated on the phone.
 
-A few resources to get you started if this is your first Flutter project:
+## How to use
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Add your appliances with **+ Add appliance** (tap a chip like *Fridge* to fill typical watts).
+2. Set **Sun hours**, **Backup days** and the battery voltage (12V / 24V / 48V).
+3. Press **CALCULATE** and scroll down to see the results.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## The formulas
+
+| What | Formula |
+|------|---------|
+| Daily use (Wh) | sum of `watts × hours` for every appliance |
+| Panels | `daily Wh ÷ sun hours ÷ 0.75`, then ÷ 400 W, rounded up |
+| Battery (Ah) | `daily Wh × backup days ÷ 0.8 ÷ voltage`, rounded up to 50 Ah |
+| Inverter (kVA) | `total watts × 1.25 ÷ 1000`, rounded up |
+
+- 0.75 = panels lose about 25% (heat, dust, wires)
+- 0.8 = we only use 80% of the battery so it lives longer
+- 1.25 = 25% extra because some devices pull more power when they start
+
+## Project structure
+
+```
+lib/
+  main.dart                  -> app starts here
+  home_page.dart             -> the one page of the app
+  app_colors.dart            -> all colors
+  models/
+    appliance.dart           -> Appliance class
+    system_settings.dart     -> sun hours, backup days, voltage
+  logic/
+    solar_calculator.dart    -> all the formulas
+  widgets/
+    appliance_list.dart      -> list with delete buttons
+    add_appliance_sheet.dart -> bottom sheet to add an appliance
+    settings_card.dart       -> the conditions
+    results_section.dart     -> result cards and energy bars
+test/
+  solar_calculator_test.dart -> unit tests for every formula
+  home_page_test.dart        -> tests that press the buttons
+```
+
+## Run it
+
+```bash
+flutter pub get
+flutter run
+flutter test
+```
+
+CSCI410 Mobile Application – Project 1
